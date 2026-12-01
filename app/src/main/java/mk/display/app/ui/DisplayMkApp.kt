@@ -1,0 +1,158 @@
+package mk.display.app.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Bookmark
+import androidx.compose.material.icons.automirrored.outlined.CompareArrows
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.Tv
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import java.net.URLDecoder
+import java.net.URLEncoder
+import mk.display.app.R
+import mk.display.app.ui.browse.BrowseScreen
+import mk.display.app.ui.compare.CompareScreen
+import mk.display.app.ui.detail.DetailScreen
+import mk.display.app.ui.quiz.QuizScreen
+import mk.display.app.ui.saved.SavedScreen
+
+object Routes {
+    const val BROWSE = "browse"
+    const val QUIZ = "quiz"
+    const val COMPARE = "compare"
+    const val SAVED = "saved"
+    const val DETAIL = "tv/{brand}/{model}"
+
+    /*
+     * Philips writes models like "43PFS6808/12". A raw slash would be read as
+     * another path segment, so both parts are encoded going in and decoded
+     * coming out.
+     */
+    fun detail(brand: String, model: String): String =
+        "tv/${encode(brand)}/${encode(model)}"
+
+    private fun encode(value: String): String =
+        URLEncoder.encode(value, "UTF-8").replace("+", "%20")
+
+    fun decode(value: String): String = URLDecoder.decode(value, "UTF-8")
+}
+
+private data class Tab(val route: String, val labelRes: Int, val icon: ImageVector)
+
+private val tabs = listOf(
+    Tab(Routes.BROWSE, R.string.nav_browse, Icons.Outlined.Tv),
+    Tab(Routes.QUIZ, R.string.nav_quiz, Icons.Outlined.Lightbulb),
+    Tab(Routes.COMPARE, R.string.nav_compare, Icons.AutoMirrored.Outlined.CompareArrows),
+    Tab(Routes.SAVED, R.string.nav_favorites, Icons.Outlined.Bookmark),
+)
+
+@Composable
+fun DisplayMkApp() {
+    val navController = rememberNavController()
+    val compareStore = remember { CompareStore() }
+
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentDestination = backStackEntry?.destination
+
+    CompositionLocalProvider(LocalCompareStore provides compareStore) {
+        Scaffold(
+            bottomBar = {
+                NavigationBar {
+                    tabs.forEach { tab ->
+                        val selected = currentDestination?.hierarchy
+                            ?.any { it.route == tab.route } == true
+
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = {
+                                navController.navigate(tab.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = {
+                                if (tab.route == Routes.COMPARE && compareStore.ids.isNotEmpty()) {
+                                    BadgedBox(
+                                        badge = { Badge { Text(compareStore.ids.size.toString()) } }
+                                    ) {
+                                        Icon(tab.icon, contentDescription = null)
+                                    }
+                                } else {
+                                    Icon(tab.icon, contentDescription = null)
+                                }
+                            },
+                            label = { Text(stringResource(tab.labelRes)) },
+                        )
+                    }
+                }
+            },
+        ) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                NavHost(navController = navController, startDestination = Routes.BROWSE) {
+                    composable(Routes.BROWSE) {
+                        BrowseScreen(
+                            onOpenTv = { brand, model ->
+                                navController.navigate(Routes.detail(brand, model))
+                            },
+                        )
+                    }
+                    composable(Routes.QUIZ) {
+                        QuizScreen(
+                            onOpenTv = { brand, model ->
+                                navController.navigate(Routes.detail(brand, model))
+                            },
+                        )
+                    }
+                    composable(Routes.COMPARE) {
+                        CompareScreen(
+                            onOpenTv = { brand, model ->
+                                navController.navigate(Routes.detail(brand, model))
+                            },
+                        )
+                    }
+                    composable(Routes.SAVED) {
+                        SavedScreen(
+                            onOpenTv = { brand, model ->
+                                navController.navigate(Routes.detail(brand, model))
+                            },
+                            onBrowse = { navController.navigate(Routes.BROWSE) },
+                        )
+                    }
+                    composable(Routes.DETAIL) { entry ->
+                        val brand = Routes.decode(entry.arguments?.getString("brand").orEmpty())
+                        val model = Routes.decode(entry.arguments?.getString("model").orEmpty())
+                        DetailScreen(
+                            brand = brand,
+                            model = model,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

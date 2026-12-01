@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Единствен јазик: македонски. -->
+<resources>
+    <string name="app_name">Display.mk</string>
+
+    <!-- Навигација -->
+    <string name="nav_browse">Телевизори</string>
+    <string name="nav_quiz">Одбери ТВ</string>
+    <string name="nav_compare">Спореди</string>
+    <string name="nav_favorites">Зачувани</string>
+
+    <!-- Листа -->
+    <string name="browse_title">Најди го твојот телевизор</string>
+    <string name="browse_subtitle">%1$d модели · %2$d бренда · %3$d трговци</string>
+    <string name="search_hint">Барај бренд или модел</string>
+    <string name="search_clear">Избриши барање</string>
+    <string name="filters">Филтри</string>
+    <string name="filters_active">Филтри (%1$d)</string>
+    <string name="filter_size">Големина</string>
+    <string name="filter_brand">Бренд</string>
+    <string name="filter_technology">Технологија</string>
+    <string name="filter_refresh">Освежување</string>
+    <string name="filter_clear">Исчисти</string>
+    <string name="filter_apply">Прикажи %1$d</string>
+    <string name="filter_apply_empty">Нема резултати</string>
+    <string name="sort">Сортирај</string>
+    <string name="sort_newest">Најнови</string>
+    <string name="sort_oldest">Најстари</string>
+    <string name="sort_size_small">Најмали</string>
+    <string name="sort_size_large">Најголеми</string>
+    <string name="results_count">%1$d телевизори</string>
+    <string name="empty_results">Ниту еден телевизор не одговара на филтрите.</string>
+    <string name="empty_results_action">Исчисти ги филтрите</string>
+
+    <!-- Детали -->
+    <string name="where_to_buy">Каде го има?</string>
+    <string name="open_store">Отвори</string>
+    <string name="in_stock">Достапно</string>
+    <string name="out_of_stock">Нема на залиха</string>
+    <string name="specs_basic">Основни спецификации</string>
+    <string name="specs_smart">Паметни функции и конекции</string>
+    <string name="specs_picture">Слика</string>
+    <string name="specs_gaming">Gaming</string>
+    <string name="specs_sound">Звук</string>
+    <string name="spec_size">Големина</string>
+    <string name="spec_resolution">Резолуција</string>
+    <string name="spec_technology">Технологија</string>
+    <string name="spec_refresh">Освежување</string>
+    <string name="spec_year">Година</string>
+    <string name="spec_os">Оперативен систем</string>
+    <string name="spec_hdmi">HDMI</string>
+    <string name="spec_usb">USB</string>
+    <string name="spec_processor">Процесор на слика</string>
+    <string name="spec_hdr_formats">HDR формати</string>
+    <string name="spec_brightness">Осветленост</string>
+    <string name="spec_dolby_vision">Dolby Vision</string>
+    <string name="spec_vrr">VRR</string>
+    <string name="spec_allm">ALLM</string>
+    <string name="spec_freesync">AMD FreeSync</string>
+    <string name="spec_gsync">NVIDIA G-Sync</string>
+    <string name="spec_audio_power">Аудио моќност</string>
+    <string name="spec_audio_channels">Аудио систем</string>
+    <string name="spec_dolby_atmos">Dolby Atmos</string>
+    <string name="value_yes">Да</string>
+    <string name="value_no">Не</string>
+    <string name="value_unknown">Нема податок</string>
+    <string name="inches">%1$d\"</string>
+    <string name="hertz">%1$d Hz</string>
+    <string name="watts">%1$d W</string>
+    <string name="price_denar">%1$s ден.</string>
+
+    <!-- Зачувани и споредба -->
+    <string name="save">Зачувај</string>
+    <string name="saved">Зачувано</string>
+    <string name="add_to_compare">Спореди</string>
+    <string name="in_compare">Во споредба</string>
+    <string name="compare_title">Споредба</string>
+    <string name="compare_empty">Додај до три телевизори за споредба.</string>
+    <string name="compare_full">Споредбата држи најмногу три телевизори.</string>
+    <string name="compare_clear">Испразни</string>
+    <string name="compare_remove">Отстрани</string>
+    <string name="compare_differences">Само разлики</string>
+    <string name="favorites_empty">Сè уште немаш зачувано ниту еден телевизор.</string>
+    <string name="favorites_empty_action">Разгледај телевизори</string>
+
+    <!-- Квиз -->
+    <string name="quiz_intro_title">Најди го телевизорот за тебе</string>
+    <string name="quiz_intro_body">Одговори на неколку кратки прашања за твојата соба, навики и буџет — ќе ти препорачаме до три телевизори од нашата база, со објаснување зошто токму тие ти одговараат.</string>
+    <string name="quiz_start">Започни</string>
+    <string name="quiz_duration">Трае околу минута</string>
+    <string name="quiz_step">Прашање %1$d од %2$d</string>
+    <string name="quiz_back">Назад</string>
+    <string name="quiz_next">Продолжи</string>
+    <string name="quiz_skip">Прескокни</string>
+    <string name="quiz_finish">Прикажи препораки</string>
+    <string name="quiz_restart">Почни одново</string>
+    <string name="quiz_q_distance">Колку далеку ќе седиш од телевизорот?</string>
+    <string name="quiz_q_light">Колку светлина има во просторијата?</string>
+    <string name="quiz_q_use">За што најмногу ќе го користиш?</string>
+    <string name="quiz_q_priority">Што ти е најважно?</string>
+    <string name="quiz_q_size">Која големина ја имаш на ум?</string>
+    <string name="quiz_q_budget">Колку планираш да потрошиш?</string>
+    <string name="quiz_q_brands">Има ли брендови што ги сакаш?</string>
+    <string name="quiz_q_gaming">Играш ли игри на конзола или компјутер?</string>
+    <string name="quiz_size_any">Нема значење</string>
+    <string name="quiz_brands_any">Сите брендови</string>
+    <string name="quiz_results_title">Нашите препораки</string>
+    <string name="quiz_reasons">Зошто овој</string>
+    <string name="quiz_warnings">На што да внимаваш</string>
+    <string name="quiz_no_results">Со овие одговори не најдовме телевизор. Пробај со поширок буџет или повеќе брендови.</string>
+    <string name="quiz_considered">Оценети %1$d телевизори</string>
+
+    <!-- Состојби -->
+    <string name="loading">Се вчитува…</string>
+    <string name="retry">Пробај повторно</string>
+    <string name="error_network">Нема интернет врска.</string>
+    <string name="error_generic">Нешто не е во ред. Пробај повторно.</string>
+    <string name="error_not_found">Телевизорот не е пронајден.</string>
+    <string name="offline_notice">Офлајн си — ова е последното зачувано.</string>
+    <string name="back">Назад</string>
+</resources>
