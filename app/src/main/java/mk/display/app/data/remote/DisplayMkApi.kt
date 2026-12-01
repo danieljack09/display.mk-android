@@ -35,6 +35,19 @@ interface DisplayMkApi {
     @GET("api/tvs/by-id")
     suspend fun byIds(@Query("ids") ids: String): TvListByIds
 
+    @GET("api/articles")
+    suspend fun articles(
+        @Query("section") section: String,
+        @Query("page") page: Int? = null,
+        @Query("limit") limit: Int? = null,
+    ): ArticleListDto
+
+    @GET("api/articles/{section}/{slug}")
+    suspend fun article(
+        @Path("section") section: String,
+        @Path("slug") slug: String,
+    ): Article
+
     @GET("api/quiz-options")
     suspend fun quizOptions(): QuizOptions
 
