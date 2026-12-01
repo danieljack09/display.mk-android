@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material.icons.outlined.Lightbulb
@@ -27,10 +28,14 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.navDeepLink
 import androidx.navigation.compose.rememberNavController
 import java.net.URLDecoder
 import java.net.URLEncoder
 import mk.display.app.R
+import mk.display.app.data.remote.ArticleSection
+import mk.display.app.ui.articles.ArticleScreen
+import mk.display.app.ui.articles.ArticlesScreen
 import mk.display.app.ui.browse.BrowseScreen
 import mk.display.app.ui.compare.CompareScreen
 import mk.display.app.ui.detail.DetailScreen
@@ -42,7 +47,9 @@ object Routes {
     const val QUIZ = "quiz"
     const val COMPARE = "compare"
     const val SAVED = "saved"
+    const val ARTICLES = "articles"
     const val DETAIL = "tv/{brand}/{model}"
+    const val ARTICLE = "article/{section}/{slug}"
 
     /*
      * Philips writes models like "43PFS6808/12". A raw slash would be read as
@@ -51,6 +58,9 @@ object Routes {
      */
     fun detail(brand: String, model: String): String =
         "tv/${encode(brand)}/${encode(model)}"
+
+    fun article(section: ArticleSection, slug: String): String =
+        "article/${section.apiValue}/${encode(slug)}"
 
     private fun encode(value: String): String =
         URLEncoder.encode(value, "UTF-8").replace("+", "%20")
@@ -64,6 +74,7 @@ private val tabs = listOf(
     Tab(Routes.BROWSE, R.string.nav_browse, Icons.Outlined.Tv),
     Tab(Routes.QUIZ, R.string.nav_quiz, Icons.Outlined.Lightbulb),
     Tab(Routes.COMPARE, R.string.nav_compare, Icons.AutoMirrored.Outlined.CompareArrows),
+    Tab(Routes.ARTICLES, R.string.nav_news, Icons.AutoMirrored.Outlined.Article),
     Tab(Routes.SAVED, R.string.nav_favorites, Icons.Outlined.Bookmark),
 )
 
@@ -134,6 +145,33 @@ fun DisplayMkApp() {
                             },
                         )
                     }
+                    composable(Routes.ARTICLES) {
+                        ArticlesScreen(
+                            onOpenArticle = { section, slug ->
+                                navController.navigate(Routes.article(section, slug))
+                            },
+                        )
+                    }
+                    composable(
+                        route = Routes.ARTICLE,
+                        deepLinks = listOf(
+                            navDeepLink { uriPattern = "https://display.mk/{section}/{slug}" },
+                            navDeepLink { uriPattern = "https://www.display.mk/{section}/{slug}" },
+                        ),
+                    ) { entry ->
+                        val sectionArg = entry.arguments?.getString("section").orEmpty()
+                        /*
+                         * A link can name a section that is not an article
+                         * section at all. Passing null shows "not found"
+                         * rather than guessing novosti and 404ing on the slug.
+                         */
+                        ArticleScreen(
+                            section = ArticleSection.entries
+                                .firstOrNull { it.apiValue == sectionArg },
+                            slug = Routes.decode(entry.arguments?.getString("slug").orEmpty()),
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
                     composable(Routes.SAVED) {
                         SavedScreen(
                             onOpenTv = { brand, model ->
@@ -142,7 +180,13 @@ fun DisplayMkApp() {
                             onBrowse = { navController.navigate(Routes.BROWSE) },
                         )
                     }
-                    composable(Routes.DETAIL) { entry ->
+                    composable(
+                        route = Routes.DETAIL,
+                        deepLinks = listOf(
+                            navDeepLink { uriPattern = "https://display.mk/tv/{brand}/{model}" },
+                            navDeepLink { uriPattern = "https://www.display.mk/tv/{brand}/{model}" },
+                        ),
+                    ) { entry ->
                         val brand = Routes.decode(entry.arguments?.getString("brand").orEmpty())
                         val model = Routes.decode(entry.arguments?.getString("model").orEmpty())
                         DetailScreen(

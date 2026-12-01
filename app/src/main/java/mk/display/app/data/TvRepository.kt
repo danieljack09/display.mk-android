@@ -7,6 +7,9 @@ import mk.display.app.data.local.CacheDao
 import mk.display.app.data.local.CachedResponse
 import mk.display.app.data.local.SavedTv
 import mk.display.app.data.local.SavedTvDao
+import mk.display.app.data.remote.Article
+import mk.display.app.data.remote.ArticleListDto
+import mk.display.app.data.remote.ArticleSection
 import mk.display.app.data.remote.DisplayMkApi
 import mk.display.app.data.remote.FiltersDto
 import mk.display.app.data.remote.Network
@@ -70,6 +73,12 @@ class TvRepository(
         if (ids.isEmpty()) emptyList() else api.byIds(ids.joinToString(",")).items
 
     suspend fun quizOptions(): Fetched<QuizOptions> = fresh("quiz-options") { api.quizOptions() }
+
+    suspend fun articles(section: ArticleSection): Fetched<ArticleListDto> =
+        fresh("articles:${section.apiValue}") { api.articles(section.apiValue) }
+
+    suspend fun article(section: ArticleSection, slug: String): Fetched<Article> =
+        fresh("article:${section.apiValue}/$slug") { api.article(section.apiValue, slug) }
 
     suspend fun recommend(request: RecommendRequest): RecommendResponse = api.recommend(request)
 

@@ -118,4 +118,14 @@
     <string name="error_not_found">Телевизорот не е пронајден.</string>
     <string name="offline_notice">Офлајн си — ова е последното зачувано.</string>
     <string name="back">Назад</string>
+
+    <!-- Статии -->
+    <string name="nav_news">Новости</string>
+    <string name="section_novosti">Новости</string>
+    <string name="section_edu">Едукација</string>
+    <string name="news_subtitle">Вести, рецензии и совети од пазарот на телевизори во Македонија</string>
+    <string name="edu_subtitle">Како да го избереш и користиш телевизорот</string>
+    <string name="read_time">%1$d мин. читање</string>
+    <string name="articles_empty">Сè уште нема статии во овој дел.</string>
+    <string name="article_open_link">Отвори линк</string>
 </resources>
