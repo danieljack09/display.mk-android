@@ -108,12 +108,30 @@ fun DisplayMkApp() {
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
+                                if (tab.route == Routes.BROWSE) {
+                                    /*
+                                     * Телевизори е почетниот екран: отсекогаш
+                                     * враќа на чиста листа. Записот се вади од
+                                     * купот и се гради од почеток, зашто
+                                     * BrowseViewModel живее со него — инаку
+                                     * бараното и филтрите остануваат.
+                                     */
+                                    navController.navigate(Routes.BROWSE) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            inclusive = true
+                                            saveState = false
+                                        }
+                                        launchSingleTop = false
+                                        restoreState = false
                                     }
-                                    launchSingleTop = true
-                                    restoreState = true
+                                } else {
+                                    navController.navigate(tab.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
                                 }
                             },
                             icon = {
