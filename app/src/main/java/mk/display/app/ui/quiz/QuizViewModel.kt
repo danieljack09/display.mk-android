@@ -28,6 +28,8 @@ data class QuizState(
     val use: String? = null,
     val priority: String? = null,
     val gaming: GamingWishes = GamingWishes(),
+    /** Одговорено е и со „не играм“, па празните желби не значат прескокнато. */
+    val noGaming: Boolean = false,
     val budget: BudgetOption? = null,
     val brands: Set<String> = emptySet(),
     val result: RecommendResponse? = null,
@@ -35,6 +37,22 @@ data class QuizState(
 ) {
     val step: QuizStep get() = QuizStep.entries[stepIndex]
     val isLastStep: Boolean get() = stepIndex == QuizStep.entries.lastIndex
+
+    /*
+     * Големината и брендовите носат свој одговор за „нема значење“, па таму
+     * празното е избор и се оди натаму. Останатите прашања бараат допир:
+     * инаку препораката се прави од претпоставки што никој не ги кажал.
+     */
+    val canAdvance: Boolean
+        get() = when (step) {
+            QuizStep.SIZE, QuizStep.BRANDS -> true
+            QuizStep.DISTANCE -> distance != null
+            QuizStep.LIGHT -> light != null
+            QuizStep.USE -> use != null
+            QuizStep.PRIORITY -> priority != null
+            QuizStep.GAMING -> noGaming || gaming.hz120 || gaming.vrr || gaming.allm
+            QuizStep.BUDGET -> budget != null
+        }
 }
 
 class QuizViewModel(private val repository: TvRepository) : ViewModel() {
@@ -60,9 +78,13 @@ class QuizViewModel(private val repository: TvRepository) : ViewModel() {
         }
     }
 
-    /** Every question can be skipped; the recommender treats a null as "no preference". */
+    /**
+     * Чекорот мора да е одговорен; canAdvance кажува кои прашања носат свој
+     * одговор за „нема значење“ и затоа поминуваат празни.
+     */
     fun next() {
         val current = _state.value
+        if (!current.canAdvance) return
         if (current.isLastStep) submit() else _state.update { it.copy(stepIndex = it.stepIndex + 1) }
     }
 
@@ -73,7 +95,14 @@ class QuizViewModel(private val repository: TvRepository) : ViewModel() {
     fun setPriority(id: String?) = _state.update { it.copy(priority = id) }
     fun setBudget(option: BudgetOption?) = _state.update { it.copy(budget = option) }
 
-    fun setGaming(wishes: GamingWishes) = _state.update { it.copy(gaming = wishes) }
+    /** Желбите и „не играм“ се исклучуваат меѓусебно. */
+    fun setGaming(wishes: GamingWishes) =
+        _state.update { it.copy(gaming = wishes, noGaming = false) }
+
+    fun toggleNoGaming() = _state.update {
+        if (it.noGaming) it.copy(noGaming = false)
+        else it.copy(noGaming = true, gaming = GamingWishes())
+    }
 
     fun toggleBrand(brand: String) = _state.update { current ->
         current.copy(

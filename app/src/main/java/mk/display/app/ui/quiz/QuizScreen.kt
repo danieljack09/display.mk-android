@@ -241,6 +241,15 @@ private fun QuizQuestions(state: QuizState, viewModel: QuizViewModel) {
                     GamingToggle("ALLM", state.gaming.allm) {
                         viewModel.setGaming(state.gaming.copy(allm = it))
                     }
+                    /*
+                     * Без ова прашањето нема одговор за оној што не игра, па
+                     * тој или лаже со штиклирање или останува заглавен.
+                     */
+                    GamingToggle(
+                        label = stringResource(R.string.quiz_gaming_none),
+                        checked = state.noGaming,
+                        onChange = { viewModel.toggleNoGaming() },
+                    )
                 }
 
                 QuizStep.BUDGET -> state.options?.budgets?.forEach { option ->
@@ -278,6 +287,7 @@ private fun QuizQuestions(state: QuizState, viewModel: QuizViewModel) {
             }
             Button(
                 onClick = viewModel::next,
+                enabled = state.canAdvance,
                 shape = Pill,
                 contentPadding = PaddingValues(horizontal = 26.dp, vertical = 13.dp),
             ) {

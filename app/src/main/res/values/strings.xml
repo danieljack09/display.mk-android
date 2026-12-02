@@ -102,6 +102,7 @@
     <string name="quiz_q_budget">Колку планираш да потрошиш?</string>
     <string name="quiz_q_brands">Има ли брендови што ги сакаш?</string>
     <string name="quiz_q_gaming">Играш ли игри на конзола или компјутер?</string>
+    <string name="quiz_gaming_none">Не го користам телевизорот за играње</string>
     <string name="quiz_size_any">Нема значење</string>
     <string name="quiz_brands_any">Сите брендови</string>
     <string name="quiz_results_title">Нашите препораки</string>
