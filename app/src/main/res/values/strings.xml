@@ -109,6 +109,12 @@
     <string name="quiz_warnings">На што да внимаваш</string>
     <string name="quiz_no_results">Со овие одговори не најдовме телевизор. Пробај со поширок буџет или повеќе брендови.</string>
     <string name="quiz_considered">Оценети %1$d телевизори</string>
+    <string name="quiz_kind_najdobar">Најдобар избор</string>
+    <string name="quiz_kind_vrednost">Најдобра вредност</string>
+    <string name="quiz_kind_alternativa">Алтернатива</string>
+    <string name="quiz_kind_stretch">Ако додадеш малку</string>
+    <string name="quiz_stretch_extra">+%1$s ден. над буџетот (%2$d%%)</string>
+    <string name="quiz_open_tv">Види детали</string>
 
     <!-- Состојби -->
     <string name="loading">Се вчитува…</string>

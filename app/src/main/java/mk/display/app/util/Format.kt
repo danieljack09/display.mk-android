@@ -46,3 +46,21 @@ fun formatArticleDate(date: String?): String? {
     if (month !in 1..12) return null
     return "$day ${MONTHS[month - 1]} $year"
 }
+
+/**
+ * /api/tvs пишува „Mini LED“, а /api/recommend го враќа истото како MINI_LED.
+ * Истиот телевизор не смее да се чита на два начина, па вредноста од
+ * препораките се преведува во пишувањето на каталогот. Вредност без долна
+ * црта поминува недопрена, значи каталогот останува како што е.
+ */
+fun formatTechnology(value: String?): String? {
+    val raw = value?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    if (!raw.contains('_')) return raw
+    return raw.split('_').filter { it.isNotEmpty() }.joinToString(" ") { part ->
+        when (val upper = part.uppercase()) {
+            "LED", "QLED", "OLED", "QNED", "ULED", "DLED", "RGB" -> upper
+            "NANOCELL" -> "NanoCell"
+            else -> upper.lowercase().replaceFirstChar { it.uppercase() }
+        }
+    }
+}

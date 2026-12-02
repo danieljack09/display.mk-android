@@ -1,10 +1,13 @@
 package mk.display.app.ui.quiz
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,13 +18,17 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -35,12 +42,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import mk.display.app.R
+import coil.compose.AsyncImage
 import mk.display.app.data.remote.GamingWishes
+import mk.display.app.data.remote.Network
 import mk.display.app.data.remote.Pick
 import mk.display.app.ui.components.ErrorState
 import mk.display.app.ui.components.LoadingState
@@ -48,12 +61,16 @@ import mk.display.app.ui.components.OutlinedPill
 import mk.display.app.ui.components.SpecChip
 import mk.display.app.ui.repositoryViewModel
 import mk.display.app.ui.theme.CanvasDim
+import mk.display.app.ui.theme.Discount
+import mk.display.app.ui.theme.DiscountSurface
 import mk.display.app.ui.theme.CardShape
 import mk.display.app.ui.theme.Indigo
 import mk.display.app.ui.theme.IndigoSurface
 import mk.display.app.ui.theme.InkMuted
 import mk.display.app.ui.theme.Pill
+import mk.display.app.ui.theme.PlateShape
 import mk.display.app.util.formatPrice
+import mk.display.app.util.formatTechnology
 
 @Composable
 fun QuizScreen(onOpenTv: (brand: String, model: String) -> Unit) {
@@ -309,6 +326,11 @@ private fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
+/*
+ * Истата пилула како ChoiceRow, за да не се разликува шестото прашање од
+ * останатите, плус тркалезна квачка десно: таа кажува дека тука може да се
+ * изберат повеќе одговори, што самата боја не го кажува.
+ */
 @Composable
 private fun GamingToggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
@@ -317,15 +339,48 @@ private fun GamingToggle(label: String, checked: Boolean, onChange: (Boolean) ->
             .fillMaxWidth()
             .clip(Pill)
             .background(if (checked) IndigoSurface else CanvasDim)
-            .toggleable(value = checked, onValueChange = onChange)
-            .padding(end = 20.dp),
+            .border(
+                width = if (checked) 1.dp else 0.dp,
+                color = if (checked) Indigo else Color.Transparent,
+                shape = Pill,
+            )
+            .toggleable(value = checked, onValueChange = onChange, role = Role.Checkbox)
+            .padding(horizontal = 20.dp, vertical = 15.dp),
     ) {
-        Checkbox(checked = checked, onCheckedChange = null)
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.weight(1f),
             color = if (checked) Indigo else MaterialTheme.colorScheme.onSurface,
+            style = if (checked) MaterialTheme.typography.titleSmall
+            else MaterialTheme.typography.bodyLarge,
         )
+        CheckMark(checked)
+    }
+}
+
+/** Празен круг додека не е избрано, полн со квачка штом е. */
+@Composable
+private fun CheckMark(checked: Boolean) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(24.dp)
+            .clip(CircleShape)
+            .background(if (checked) Indigo else Color.Transparent)
+            .border(
+                width = if (checked) 0.dp else 1.5.dp,
+                color = if (checked) Color.Transparent else InkMuted,
+                shape = CircleShape,
+            ),
+    ) {
+        if (checked) {
+            Icon(
+                imageVector = Icons.Rounded.Check,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(16.dp),
+            )
+        }
     }
 }
 
@@ -402,6 +457,12 @@ private fun NoteText(note: String) {
     )
 }
 
+/*
+ * Препораката не е само производ: таа носи и зошто е избрана. Сликата и
+ * податоците одат во ред, за објаснувањето под нив да добие простор, а целата
+ * картичка води на телевизорот — исто како во Телевизори, па тука нема потреба
+ * од тежок копчиња на дното.
+ */
 @Composable
 private fun PickCard(pick: Pick, onOpenTv: (String, String) -> Unit) {
     val tv = pick.tv
@@ -410,81 +471,163 @@ private fun PickCard(pick: Pick, onOpenTv: (String, String) -> Unit) {
         shape = CardShape,
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+            .clickable { onOpenTv(tv.brand, tv.model) },
     ) {
-      Column(modifier = Modifier.padding(18.dp)) {
-        Text(
-            text = tv.brand.uppercase(),
-            style = MaterialTheme.typography.labelLarge,
-            color = InkMuted,
-        )
-        Text(text = tv.model, style = MaterialTheme.typography.titleLarge)
+        Column(modifier = Modifier.padding(14.dp)) {
+            KindBadge(pick.kind)
 
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(top = 8.dp),
-        ) {
-            tv.size?.let { SpecChip("$it\"") }
-            tv.technology?.let { SpecChip(it) }
-            tv.refreshRate?.let { SpecChip("$it Hz") }
-        }
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
+                // Сликите се исечени на бело, па им треба подлога како во листата.
+                AsyncImage(
+                    model = Network.absoluteUrl(tv.image),
+                    contentDescription = "${tv.brand} ${tv.model}",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .size(width = 112.dp, height = 88.dp)
+                        .clip(PlateShape)
+                        .background(CanvasDim)
+                        .padding(6.dp),
+                )
 
-        Text(
-            text = stringResource(R.string.price_denar, formatPrice(tv.price)),
-            style = MaterialTheme.typography.titleMedium,
-            color = Indigo,
-            modifier = Modifier.padding(top = 6.dp),
-        )
-
-        if (pick.reasons.isNotEmpty()) {
-            Text(
-                text = stringResource(R.string.quiz_reasons),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
-            )
-            pick.reasons.forEach { reason ->
-                Text(text = "• $reason", style = MaterialTheme.typography.bodyMedium)
+                Column(modifier = Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text(
+                        text = tv.brand.uppercase(),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = InkMuted,
+                    )
+                    Text(
+                        text = tv.model,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        modifier = Modifier.padding(top = 6.dp),
+                    ) {
+                        tv.size?.let { SpecChip(stringResource(R.string.inches, it)) }
+                        formatTechnology(tv.technology)?.let { SpecChip(it) }
+                        tv.refreshRate?.let { SpecChip("$it Hz") }
+                    }
+                    Text(
+                        text = stringResource(R.string.price_denar, formatPrice(tv.price)),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Indigo,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
             }
-        }
 
-        if (pick.warnings.isNotEmpty()) {
-            Text(
-                text = stringResource(R.string.quiz_warnings),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
-            )
-            pick.warnings.forEach { warning ->
+            /*
+             * Колку чини скокот над буџетот беше во одговорот, но никаде не се
+             * гледаше: без него "Ако додадеш малку" не кажува ништо.
+             */
+            if (pick.extraCost != null) {
                 Text(
-                    text = "• $warning",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = InkMuted,
+                    text = stringResource(
+                        R.string.quiz_stretch_extra,
+                        formatPrice(pick.extraCost),
+                        pick.extraPercent ?: 0,
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Discount,
+                    modifier = Modifier
+                        .padding(top = 10.dp)
+                        .clip(Pill)
+                        .background(DiscountSurface)
+                        .padding(horizontal = 10.dp, vertical = 5.dp),
                 )
             }
-        }
 
-        pick.advantage?.let { advantage ->
+            if (pick.reasons.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.quiz_reasons),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 12.dp, bottom = 2.dp),
+                )
+                pick.reasons.forEach { reason -> ReasonLine(reason, true) }
+            }
+
+            pick.advantage?.let { advantage -> ReasonLine(advantage, true, top = 8.dp) }
+            pick.tradeoff?.let { tradeoff -> ReasonLine(tradeoff, false, top = 4.dp) }
+
+            if (pick.warnings.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.quiz_warnings),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(top = 12.dp, bottom = 2.dp),
+                )
+                pick.warnings.forEach { warning -> ReasonLine(warning, false) }
+            }
+
             Text(
-                text = advantage,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(top = 8.dp),
+                text = stringResource(R.string.quiz_open_tv),
+                style = MaterialTheme.typography.labelLarge,
+                color = Indigo,
+                modifier = Modifier.padding(top = 12.dp),
             )
         }
-        pick.tradeoff?.let { tradeoff ->
-            Text(
-                text = tradeoff,
-                style = MaterialTheme.typography.bodyMedium,
-                color = InkMuted,
-            )
-        }
+    }
+}
 
-        Button(
-            onClick = { onOpenTv(tv.brand, tv.model) },
-            shape = Pill,
-            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
-            modifier = Modifier.padding(top = 14.dp),
-        ) {
-            Text(stringResource(R.string.nav_browse))
-        }
-      }
+/**
+ * Кажува зошто пикот е во списокот. Првиот е пополнет, останатите мирни, а
+ * скокот над буџетот е во бојата на попустот, за да не се помеша со избор
+ * што се вклопува.
+ */
+@Composable
+private fun KindBadge(kind: String?) {
+    val labelRes = when (kind) {
+        "najdobar" -> R.string.quiz_kind_najdobar
+        "vrednost" -> R.string.quiz_kind_vrednost
+        "alternativa" -> R.string.quiz_kind_alternativa
+        "stretch" -> R.string.quiz_kind_stretch
+        else -> null
+    } ?: return
+
+    val background = when (kind) {
+        "najdobar" -> Indigo
+        "stretch" -> DiscountSurface
+        else -> IndigoSurface
+    }
+    val foreground = when (kind) {
+        "najdobar" -> Color.White
+        "stretch" -> Discount
+        else -> Indigo
+    }
+
+    Text(
+        text = stringResource(labelRes),
+        style = MaterialTheme.typography.labelMedium,
+        color = foreground,
+        modifier = Modifier
+            .clip(Pill)
+            .background(background)
+            .padding(horizontal = 12.dp, vertical = 5.dp),
+    )
+}
+
+/** Ред од објаснувањето: квачка за она што оди во прилог, точка за резервата. */
+@Composable
+private fun ReasonLine(text: String, positive: Boolean, top: Dp = 4.dp) {
+    Row(
+        verticalAlignment = Alignment.Top,
+        modifier = Modifier.padding(top = top),
+    ) {
+        Icon(
+            imageVector = if (positive) Icons.Rounded.Check else Icons.Rounded.Remove,
+            contentDescription = null,
+            tint = if (positive) Indigo else InkMuted,
+            modifier = Modifier.padding(top = 2.dp).size(16.dp),
+        )
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (positive) MaterialTheme.colorScheme.onSurface else InkMuted,
+            modifier = Modifier.padding(start = 8.dp),
+        )
     }
 }
