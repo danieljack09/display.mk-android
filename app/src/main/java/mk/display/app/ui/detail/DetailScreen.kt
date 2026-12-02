@@ -216,7 +216,7 @@ fun DetailScreen(
                         store = store,
                         offer = offer,
                         onOpen = {
-                            Network.absoluteUrl(offer.url)?.let { url ->
+                            Network.storeUrl(store, offer)?.let { url ->
                                 context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
                             }
                         },
@@ -274,6 +274,7 @@ fun DetailScreen(
 @Composable
 private fun OfferRow(store: String, offer: StoreOffer, onOpen: () -> Unit) {
     val discount = discountPercent(offer.price, offer.regularPrice)
+    val hasLink = Network.storeUrl(store, offer) != null
 
     Surface(
         shape = CardShape,
@@ -319,7 +320,7 @@ private fun OfferRow(store: String, offer: StoreOffer, onOpen: () -> Unit) {
             }
         }
 
-        if (!offer.url.isNullOrBlank()) {
+        if (hasLink) {
             PillButton(
                 text = stringResource(R.string.open_store),
                 onClick = onOpen,

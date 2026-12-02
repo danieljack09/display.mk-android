@@ -16,6 +16,8 @@ data class StoreOffer(
     val inStock: Boolean = false,
     val image: String? = null,
     val url: String? = null,
+    /* Setec names its product slug `handle`; no other retailer sends it. */
+    val handle: String? = null,
 )
 
 @Serializable

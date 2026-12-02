@@ -21,6 +21,43 @@ object Network {
         }
     }
 
+    /*
+     * The API hands back a raw per-store identifier, not a usable link: Anhoch
+     * sends a bare slug, Setec a Shopify `handle`, and Neptun an absolute URL
+     * whose path is only a real page under /categories/. Assembling them is
+     * the client's job, and the display.mk web frontend carries the same four
+     * branches; if a retailer changes its scheme, both have to change.
+     */
+    fun storeUrl(store: String, offer: StoreOffer): String? = when (store) {
+        "Anhoch" -> offer.url?.takeIf { it.isNotBlank() }
+            ?.let { "https://www.anhoch.com/products/$it" }
+
+        "Setec" -> offer.handle?.takeIf { it.isNotBlank() }
+            ?.let { "https://setec.mk/products/$it" }
+
+        /*
+         * Neptun's value is already absolute but its path is only a page under
+         * /categories/, so the host comes off and goes back on. Stripping a
+         * category segment the server may start sending keeps it from being
+         * doubled.
+         */
+        "Neptun" -> offer.url?.takeIf { it.isNotBlank() }
+            ?.removePrefix("https://www.neptun.mk/")
+            ?.removePrefix("https://neptun.mk/")
+            ?.removePrefix("categories/")
+            ?.let { "https://www.neptun.mk/categories/$it" }
+
+        /*
+         * DDStore sends a complete link. A store added server-side gets the
+         * same benefit of the doubt, but only if its value is already a usable
+         * URL: passing a bare slug to absoluteUrl would point it at display.mk
+         * and produce exactly the dead link this function exists to prevent.
+         */
+        else -> offer.url?.takeIf {
+            it.startsWith("https://") || it.startsWith("http://")
+        }
+    }
+
     val json: Json = Json {
         ignoreUnknownKeys = true
         explicitNulls = false
