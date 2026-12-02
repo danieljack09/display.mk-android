@@ -130,9 +130,15 @@ private fun ArticleRow(article: ArticleSummary, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(14.dp),
     ) {
-        if (article.hasImage && article.image != null) {
+        /*
+         * Gated on the path alone: the API sends hasImage:false on every
+         * article while image still carries a path that serves a real file,
+         * so trusting the flag hid every picture.
+         */
+        val imageUrl = Network.absoluteUrl(article.image)
+        if (imageUrl != null) {
             AsyncImage(
-                model = Network.absoluteUrl(article.image),
+                model = imageUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier

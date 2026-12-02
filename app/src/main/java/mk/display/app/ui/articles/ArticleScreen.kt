@@ -138,9 +138,12 @@ fun ArticleScreen(
                         }
                     }
 
-                    if (article.hasImage && article.image != null) {
+                    // hasImage is false on every article the API serves; the
+                    // path is what actually says whether there is a picture.
+                    val imageUrl = Network.absoluteUrl(article.image)
+                    if (imageUrl != null) {
                         AsyncImage(
-                            model = Network.absoluteUrl(article.image),
+                            model = imageUrl,
                             contentDescription = null,
                             contentScale = ContentScale.FillWidth,
                             modifier = Modifier
