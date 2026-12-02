@@ -33,6 +33,19 @@ val Hairline = Color(0xFFE4E4EE)
 val Canvas = Color(0xFFFFFFFF)
 val CanvasDim = Color(0xFFF4F4F8)
 
+/*
+ * Светлото на избраниот таб. BulbYellow е светло жолта по барање: на бело дава
+ * само 1.3:1, под прагот од 3:1 што WCAG го бара за графика, па светилката се
+ * потпира на топлиот сјај зад неа за да се гледа — како вжештено влакно во
+ * светилка, посветло од ореолот околу него.
+ *
+ * IndigoGlow е #242582 од сајтот разведрен на ист тон: самата брендирана сина
+ * е премрачна за да свети врз бела лента — би била дамка, не светло.
+ */
+val BulbYellow = Color(0xFFFFE066)
+val AmberGlow = Color(0xFFFFC400)
+val IndigoGlow = Color(0xFF5B5CE6)
+
 val Discount = Color(0xFFC62828)
 val DiscountSurface = Color(0xFFFDECEC)
 val InStock = Color(0xFF2E7D32)

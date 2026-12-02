@@ -3,15 +3,18 @@ package mk.display.app.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -22,9 +25,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -37,7 +44,10 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.compose.rememberNavController
 import java.net.URLDecoder
 import java.net.URLEncoder
+import mk.display.app.ui.theme.BulbYellow
+import mk.display.app.ui.theme.AmberGlow
 import mk.display.app.ui.theme.Indigo
+import mk.display.app.ui.theme.IndigoGlow
 import mk.display.app.ui.theme.IndigoSurface
 import mk.display.app.ui.theme.InkMuted
 import mk.display.app.R
@@ -76,11 +86,25 @@ object Routes {
     fun decode(value: String): String = URLDecoder.decode(value, "UTF-8")
 }
 
-private data class Tab(val route: String, val labelRes: Int, val icon: ImageVector)
+private data class Tab(
+    val route: String,
+    val labelRes: Int,
+    val icon: ImageVector,
+    /** Телевизорот останува шуплив намерно: сјајот свети низ екранот. */
+    val selectedIcon: ImageVector = icon,
+    /** Бојата на светлото кога табот е избран; null значи дека не се пали. */
+    val glow: Color? = null,
+)
 
 private val tabs = listOf(
-    Tab(Routes.BROWSE, R.string.nav_browse, Icons.Outlined.Tv),
-    Tab(Routes.QUIZ, R.string.nav_quiz, Icons.Outlined.Lightbulb),
+    Tab(Routes.BROWSE, R.string.nav_browse, Icons.Outlined.Tv, glow = IndigoGlow),
+    Tab(
+        Routes.QUIZ,
+        R.string.nav_quiz,
+        Icons.Outlined.Lightbulb,
+        selectedIcon = Icons.Filled.Lightbulb,
+        glow = AmberGlow,
+    ),
     Tab(Routes.COMPARE, R.string.nav_compare, Icons.AutoMirrored.Outlined.CompareArrows),
     Tab(Routes.ARTICLES, R.string.nav_news, Icons.AutoMirrored.Outlined.Article),
     Tab(Routes.SAVED, R.string.nav_favorites, Icons.Outlined.Bookmark),
@@ -144,7 +168,7 @@ fun DisplayMkApp() {
                                         Icon(tab.icon, contentDescription = null)
                                     }
                                 } else {
-                                    Icon(tab.icon, contentDescription = null)
+                                    TabIcon(tab = tab, selected = selected)
                                 }
                             },
                             label = {
@@ -247,5 +271,46 @@ fun DisplayMkApp() {
                 }
             }
         }
+    }
+}
+
+/*
+ * Избраниот таб се пали. Сјајот е радијален градиент, не Modifier.blur:
+ * blur е API 31+, а minSdk е 26, па под Android 12 немаше да се исцрта ништо.
+ * Телевизорот ја задржува шупливата икона за светлото да излезе низ екранот;
+ * светилката се полни, зашто празна светилка не изгледа запалено.
+ */
+@Composable
+private fun TabIcon(tab: Tab, selected: Boolean) {
+    val glow = tab.glow.takeIf { selected }
+
+    Box(contentAlignment = Alignment.Center) {
+        if (glow != null) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .drawBehind {
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    glow.copy(alpha = 0.70f),
+                                    glow.copy(alpha = 0.22f),
+                                    Color.Transparent,
+                                ),
+                                center = center,
+                                radius = size.minDimension / 2f,
+                            )
+                        )
+                    }
+            )
+        }
+
+        Icon(
+            imageVector = if (selected) tab.selectedIcon else tab.icon,
+            contentDescription = null,
+            // Рамката на телевизорот останува #242582: само екранот свети.
+            tint = if (glow != null && tab.route == Routes.QUIZ) BulbYellow
+            else LocalContentColor.current,
+        )
     }
 }
