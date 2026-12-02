@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,6 +28,9 @@ import androidx.compose.ui.unit.dp
 import mk.display.app.R
 import mk.display.app.data.TvQuery
 import mk.display.app.data.remote.FiltersDto
+import mk.display.app.ui.theme.Indigo
+import mk.display.app.ui.theme.IndigoSurface
+import mk.display.app.ui.theme.Pill
 
 /**
  * The filter options and their counts come from /api/filters, never from a
@@ -76,6 +81,8 @@ fun FilterSheet(
                     label = {
                         Text(stringResource(R.string.inches, option.size) + "  ${option.count}")
                     },
+                    shape = Pill,
+                    colors = pillChipColors(),
                 )
             }
         }
@@ -87,6 +94,8 @@ fun FilterSheet(
                     selected = selected,
                     onClick = { draft = draft.copy(brand = if (selected) null else option.brand) },
                     label = { Text("${option.brand}  ${option.count}") },
+                    shape = Pill,
+                    colors = pillChipColors(),
                 )
             }
         }
@@ -102,6 +111,8 @@ fun FilterSheet(
                         )
                     },
                     label = { Text("${option.technology}  ${option.count}") },
+                    shape = Pill,
+                    colors = pillChipColors(),
                 )
             }
         }
@@ -119,13 +130,19 @@ fun FilterSheet(
                         draft = draft.copy(minRefreshRate = if (selected) null else hz)
                     },
                     label = { Text("${hz} Hz+") },
+                    shape = Pill,
+                    colors = pillChipColors(),
                 )
             }
         }
 
         Button(
             onClick = { onApply(draft) },
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            shape = Pill,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp)
+                .height(52.dp),
         ) {
             Text(
                 if (resultCount != null) stringResource(R.string.filter_apply, resultCount)
@@ -145,3 +162,10 @@ private fun FilterGroup(title: String, content: @Composable () -> Unit) {
     )
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 }
+
+/** The selected chip carries the brand tint; the rest stay quiet. */
+@Composable
+private fun pillChipColors() = FilterChipDefaults.filterChipColors(
+    selectedContainerColor = IndigoSurface,
+    selectedLabelColor = Indigo,
+)

@@ -1,31 +1,40 @@
 package mk.display.app.ui.quiz
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -35,10 +44,15 @@ import mk.display.app.data.remote.GamingWishes
 import mk.display.app.data.remote.Pick
 import mk.display.app.ui.components.ErrorState
 import mk.display.app.ui.components.LoadingState
+import mk.display.app.ui.components.OutlinedPill
+import mk.display.app.ui.components.SpecChip
 import mk.display.app.ui.repositoryViewModel
-import mk.display.app.ui.theme.Hairline
+import mk.display.app.ui.theme.CanvasDim
+import mk.display.app.ui.theme.CardShape
 import mk.display.app.ui.theme.Indigo
+import mk.display.app.ui.theme.IndigoSurface
 import mk.display.app.ui.theme.InkMuted
+import mk.display.app.ui.theme.Pill
 import mk.display.app.util.formatPrice
 
 @Composable
@@ -91,7 +105,12 @@ private fun QuizIntro(catalogueSize: Int, onStart: () -> Unit) {
                 modifier = Modifier.padding(top = 10.dp),
             )
         }
-        Button(onClick = onStart, modifier = Modifier.padding(top = 24.dp)) {
+        Button(
+            onClick = onStart,
+            shape = Pill,
+            contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp),
+            modifier = Modifier.padding(top = 24.dp),
+        ) {
             Text(stringResource(R.string.quiz_start))
         }
         Text(
@@ -115,7 +134,12 @@ private fun QuizQuestions(state: QuizState, viewModel: QuizViewModel) {
     ) {
         LinearProgressIndicator(
             progress = { (state.stepIndex + 1f) / QuizStep.entries.size },
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            strokeCap = StrokeCap.Round,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp)
+                .height(6.dp)
+                .clip(Pill),
         )
         Text(
             text = stringResource(
@@ -158,6 +182,8 @@ private fun QuizQuestions(state: QuizState, viewModel: QuizViewModel) {
                                     )
                                 },
                                 label = { Text("$size\"") },
+                                shape = Pill,
+                                colors = pillChipColors(),
                             )
                         }
                     }
@@ -216,6 +242,8 @@ private fun QuizQuestions(state: QuizState, viewModel: QuizViewModel) {
                                 selected = state.brands.contains(option.brand),
                                 onClick = { viewModel.toggleBrand(option.brand) },
                                 label = { Text("${option.brand}  ${option.count}") },
+                                shape = Pill,
+                                colors = pillChipColors(),
                             )
                         }
                     }
@@ -228,8 +256,14 @@ private fun QuizQuestions(state: QuizState, viewModel: QuizViewModel) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = viewModel::back) { Text(stringResource(R.string.quiz_back)) }
-            Button(onClick = viewModel::next) {
+            TextButton(onClick = viewModel::back, shape = Pill) {
+                Text(stringResource(R.string.quiz_back))
+            }
+            Button(
+                onClick = viewModel::next,
+                shape = Pill,
+                contentPadding = PaddingValues(horizontal = 26.dp, vertical = 13.dp),
+            ) {
                 Text(
                     stringResource(
                         if (state.isLastStep) R.string.quiz_finish else R.string.quiz_next
@@ -241,14 +275,36 @@ private fun QuizQuestions(state: QuizState, viewModel: QuizViewModel) {
 }
 
 @Composable
+private fun pillChipColors() = FilterChipDefaults.filterChipColors(
+    selectedContainerColor = IndigoSurface,
+    selectedLabelColor = Indigo,
+)
+
+/*
+ * Еден избор по ред, како пилула преку целата широчина: доволно голема
+ * површина за палец, а избраната се познава по бојата, не по чекирање.
+ */
+@Composable
 private fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(Pill)
+            .background(if (selected) IndigoSurface else CanvasDim)
+            .border(
+                width = if (selected) 1.dp else 0.dp,
+                color = if (selected) Indigo else Color.Transparent,
+                shape = Pill,
+            )
+            .selectable(selected = selected, onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 15.dp),
+    ) {
         Text(
             text = label,
             color = if (selected) Indigo else MaterialTheme.colorScheme.onSurface,
             style = if (selected) MaterialTheme.typography.titleSmall
             else MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
@@ -256,11 +312,20 @@ private fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
 @Composable
 private fun GamingToggle(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(Pill)
+            .background(if (checked) IndigoSurface else CanvasDim)
+            .toggleable(value = checked, onValueChange = onChange)
+            .padding(end = 20.dp),
     ) {
-        Checkbox(checked = checked, onCheckedChange = onChange)
-        Text(text = label, style = MaterialTheme.typography.bodyLarge)
+        Checkbox(checked = checked, onCheckedChange = null)
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = if (checked) Indigo else MaterialTheme.colorScheme.onSurface,
+        )
     }
 }
 
@@ -318,12 +383,11 @@ private fun QuizResults(
         }
 
         item {
-            OutlinedButton(
+            OutlinedPill(
+                text = stringResource(R.string.quiz_restart),
                 onClick = viewModel::restart,
-                modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
-            ) {
-                Text(stringResource(R.string.quiz_restart))
-            }
+                modifier = Modifier.padding(top = 20.dp),
+            )
         }
     }
 }
@@ -342,13 +406,13 @@ private fun NoteText(note: String) {
 private fun PickCard(pick: Pick, onOpenTv: (String, String) -> Unit) {
     val tv = pick.tv
 
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 10.dp),
+    Surface(
+        shape = CardShape,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 2.dp,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
     ) {
-        HorizontalDivider(color = Hairline, modifier = Modifier.padding(bottom = 12.dp))
-
+      Column(modifier = Modifier.padding(18.dp)) {
         Text(
             text = tv.brand.uppercase(),
             style = MaterialTheme.typography.labelLarge,
@@ -358,11 +422,11 @@ private fun PickCard(pick: Pick, onOpenTv: (String, String) -> Unit) {
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = 8.dp),
         ) {
-            tv.size?.let { Text("$it\"", style = MaterialTheme.typography.bodyMedium) }
-            tv.technology?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-            tv.refreshRate?.let { Text("$it Hz", style = MaterialTheme.typography.bodyMedium) }
+            tv.size?.let { SpecChip("$it\"") }
+            tv.technology?.let { SpecChip(it) }
+            tv.refreshRate?.let { SpecChip("$it Hz") }
         }
 
         Text(
@@ -415,9 +479,12 @@ private fun PickCard(pick: Pick, onOpenTv: (String, String) -> Unit) {
 
         Button(
             onClick = { onOpenTv(tv.brand, tv.model) },
-            modifier = Modifier.padding(top = 12.dp),
+            shape = Pill,
+            contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp),
+            modifier = Modifier.padding(top = 14.dp),
         ) {
             Text(stringResource(R.string.nav_browse))
         }
+      }
     }
 }

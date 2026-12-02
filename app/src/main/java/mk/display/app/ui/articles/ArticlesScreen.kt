@@ -1,5 +1,6 @@
 package mk.display.app.ui.articles
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,11 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -35,10 +33,13 @@ import mk.display.app.ui.components.EmptyState
 import mk.display.app.ui.components.ErrorState
 import mk.display.app.ui.components.LoadingState
 import mk.display.app.ui.components.OfflineNotice
+import mk.display.app.ui.components.PillSelector
 import mk.display.app.ui.components.SpecChip
 import mk.display.app.ui.repositoryViewModel
-import mk.display.app.ui.theme.Hairline
+import mk.display.app.ui.theme.CanvasDim
+import mk.display.app.ui.theme.CardShape
 import mk.display.app.ui.theme.InkMuted
+import mk.display.app.ui.theme.PlateShape
 import mk.display.app.util.formatArticleDate
 
 /**
@@ -52,24 +53,24 @@ fun ArticlesScreen(onOpenArticle: (ArticleSection, String) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        TabRow(selectedTabIndex = ArticleSection.entries.indexOf(state.section)) {
-            ArticleSection.entries.forEach { section ->
-                Tab(
-                    selected = state.section == section,
-                    onClick = { viewModel.setSection(section) },
-                    text = {
-                        Text(
-                            stringResource(
-                                when (section) {
-                                    ArticleSection.NOVOSTI -> R.string.section_novosti
-                                    ArticleSection.EDU -> R.string.section_edu
-                                }
-                            )
-                        )
-                    },
+        /*
+         * Пилули наместо табови: истата функција, но без линијата под екранот,
+         * па насловот на статијата останува првото нешто што се чита.
+         */
+        PillSelector(
+            options = ArticleSection.entries,
+            selected = state.section,
+            label = { section ->
+                stringResource(
+                    when (section) {
+                        ArticleSection.NOVOSTI -> R.string.section_novosti
+                        ArticleSection.EDU -> R.string.section_edu
+                    }
                 )
-            }
-        }
+            },
+            onSelect = viewModel::setSection,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 4.dp),
+        )
 
         if (state.fromCache) OfflineNotice()
 
@@ -110,7 +111,6 @@ fun ArticlesScreen(onOpenArticle: (ArticleSection, String) -> Unit) {
                         article = article,
                         onClick = { onOpenArticle(state.section, article.slug) },
                     )
-                    HorizontalDivider(color = Hairline)
                 }
             }
         }
@@ -119,11 +119,16 @@ fun ArticlesScreen(onOpenArticle: (ArticleSection, String) -> Unit) {
 
 @Composable
 private fun ArticleRow(article: ArticleSummary, onClick: () -> Unit) {
-    Column(
+    Surface(
+        shape = CardShape,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 2.dp,
+        modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
+    ) {
+      Column(
         Modifier
-            .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 14.dp),
+            .padding(14.dp),
     ) {
         if (article.hasImage && article.image != null) {
             AsyncImage(
@@ -133,7 +138,8 @@ private fun ArticleRow(article: ArticleSummary, onClick: () -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(12.dp)),
+                    .clip(PlateShape)
+                    .background(CanvasDim),
             )
         }
 
@@ -171,5 +177,6 @@ private fun ArticleRow(article: ArticleSummary, onClick: () -> Unit) {
                 )
             }
         }
+      }
     }
 }

@@ -1,6 +1,7 @@
 package mk.display.app.ui.detail
 
 import android.content.Intent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -19,20 +21,19 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -46,16 +47,22 @@ import mk.display.app.R
 import mk.display.app.data.remote.Network
 import mk.display.app.data.remote.StoreOffer
 import mk.display.app.ui.LocalCompareStore
+import mk.display.app.ui.components.DiscountPill
 import mk.display.app.ui.components.ErrorState
 import mk.display.app.ui.components.LoadingState
 import mk.display.app.ui.components.OfflineNotice
+import mk.display.app.ui.components.OutlinedPill
+import mk.display.app.ui.components.PillButton
 import mk.display.app.ui.components.SpecChip
 import mk.display.app.ui.repositoryViewModel
-import mk.display.app.ui.theme.Discount
+import mk.display.app.ui.theme.CanvasDim
+import mk.display.app.ui.theme.CardShape
 import mk.display.app.ui.theme.Hairline
 import mk.display.app.ui.theme.Indigo
 import mk.display.app.ui.theme.InStock
 import mk.display.app.ui.theme.InkMuted
+import mk.display.app.ui.theme.Pill
+import mk.display.app.ui.theme.PlateShape
 import mk.display.app.util.discountPercent
 import mk.display.app.util.formatPrice
 
@@ -137,7 +144,10 @@ fun DetailScreen(
                         contentScale = ContentScale.Fit,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .aspectRatio(1.4f)
+                            .padding(16.dp)
+                            .aspectRatio(1.35f)
+                            .clip(PlateShape)
+                            .background(CanvasDim)
                             .padding(16.dp),
                     )
                 }
@@ -162,21 +172,22 @@ fun DetailScreen(
                         }
 
                         val inCompare = compareStore.contains(tv.id)
-                        OutlinedButton(
+                        OutlinedPill(
+                            text = stringResource(
+                                if (inCompare) R.string.in_compare else R.string.add_to_compare
+                            ),
+                            selected = inCompare,
                             onClick = { compareStore.toggle(tv.id) },
+                            leading = {
+                                Icon(
+                                    if (inCompare) Icons.Outlined.Check
+                                    else Icons.AutoMirrored.Outlined.CompareArrows,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            },
                             modifier = Modifier.padding(top = 14.dp),
-                        ) {
-                            Icon(
-                                if (inCompare) Icons.Outlined.Check else Icons.AutoMirrored.Outlined.CompareArrows,
-                                contentDescription = null,
-                            )
-                            Text(
-                                text = stringResource(
-                                    if (inCompare) R.string.in_compare else R.string.add_to_compare
-                                ),
-                                modifier = Modifier.padding(start = 6.dp),
-                            )
-                        }
+                        )
                     }
                 }
 
@@ -206,35 +217,47 @@ fun DetailScreen(
                     )
                 }
 
+                /*
+                 * One rounded panel per spec group, instead of a long run of
+                 * divider lines. Five groups of hairlines read as a table; five
+                 * panels read as five things.
+                 */
                 tv.specGroups().forEach { group ->
                     item {
                         Text(
                             text = stringResource(group.titleRes),
                             style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.padding(start = 20.dp, top = 28.dp, bottom = 4.dp),
+                            modifier = Modifier.padding(start = 20.dp, top = 28.dp, bottom = 8.dp),
                         )
-                    }
-                    items(group.rows.size) { index ->
-                        val row = group.rows[index]
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                        Surface(
+                            shape = CardShape,
+                            color = CanvasDim,
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                         ) {
-                            Text(
-                                text = stringResource(row.labelRes),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = InkMuted,
-                            )
-                            Text(
-                                text = row.value ?: row.valueRes?.let { stringResource(it) }
-                                    ?: stringResource(R.string.value_unknown),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium,
-                            )
+                            Column(Modifier.padding(vertical = 4.dp)) {
+                                group.rows.forEach { row ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 16.dp, vertical = 11.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        Text(
+                                            text = stringResource(row.labelRes),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = InkMuted,
+                                        )
+                                        Text(
+                                            text = row.value
+                                                ?: row.valueRes?.let { stringResource(it) }
+                                                ?: stringResource(R.string.value_unknown),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            fontWeight = FontWeight.Medium,
+                                        )
+                                    }
+                                }
+                            }
                         }
-                        HorizontalDivider(color = Hairline, modifier = Modifier.padding(horizontal = 20.dp))
                     }
                 }
             }
@@ -246,12 +269,14 @@ fun DetailScreen(
 private fun OfferRow(store: String, offer: StoreOffer, onOpen: () -> Unit) {
     val discount = discountPercent(offer.price, offer.regularPrice)
 
+    Surface(
+        shape = CardShape,
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 2.dp,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp),
+    ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp)
-            .border(1.dp, Hairline, RoundedCornerShape(12.dp))
-            .padding(14.dp),
+        modifier = Modifier.fillMaxWidth().padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -283,24 +308,24 @@ private fun OfferRow(store: String, offer: StoreOffer, onOpen: () -> Unit) {
                         color = InkMuted,
                         textDecoration = TextDecoration.LineThrough,
                     )
-                    Text(
-                        text = "  -$discount%",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Discount,
-                    )
+                    DiscountPill(percent = discount, modifier = Modifier.padding(start = 6.dp))
                 }
             }
         }
 
         if (!offer.url.isNullOrBlank()) {
-            TextButton(onClick = onOpen) {
-                Text(stringResource(R.string.open_store))
-                Icon(
-                    Icons.AutoMirrored.Outlined.OpenInNew,
-                    contentDescription = null,
-                    modifier = Modifier.padding(start = 4.dp),
-                )
-            }
+            PillButton(
+                text = stringResource(R.string.open_store),
+                onClick = onOpen,
+                leading = {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.OpenInNew,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                    )
+                },
+            )
         }
+    }
     }
 }

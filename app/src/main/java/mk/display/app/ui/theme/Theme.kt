@@ -31,9 +31,10 @@ val Ink = Color(0xFF2A2A3C)
 val InkMuted = Color(0xFF5A5A6C)
 val Hairline = Color(0xFFE4E4EE)
 val Canvas = Color(0xFFFFFFFF)
-val CanvasDim = Color(0xFFF7F7FA)
+val CanvasDim = Color(0xFFF4F4F8)
 
 val Discount = Color(0xFFC62828)
+val DiscountSurface = Color(0xFFFDECEC)
 val InStock = Color(0xFF2E7D32)
 
 private val DisplayMkColors = lightColorScheme(
@@ -89,6 +90,7 @@ fun DisplayMkTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = DisplayMkColors,
         typography = DisplayMkTypography,
+        shapes = DisplayMkShapes,
         content = content,
     )
 }

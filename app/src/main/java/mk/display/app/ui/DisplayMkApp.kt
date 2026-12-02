@@ -12,8 +12,10 @@ import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -32,6 +35,9 @@ import androidx.navigation.navDeepLink
 import androidx.navigation.compose.rememberNavController
 import java.net.URLDecoder
 import java.net.URLEncoder
+import mk.display.app.ui.theme.Indigo
+import mk.display.app.ui.theme.IndigoSurface
+import mk.display.app.ui.theme.InkMuted
 import mk.display.app.R
 import mk.display.app.data.remote.ArticleSection
 import mk.display.app.ui.articles.ArticleScreen
@@ -89,7 +95,10 @@ fun DisplayMkApp() {
     CompositionLocalProvider(LocalCompareStore provides compareStore) {
         Scaffold(
             bottomBar = {
-                NavigationBar {
+                NavigationBar(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    tonalElevation = 0.dp,
+                ) {
                     tabs.forEach { tab ->
                         val selected = currentDestination?.hierarchy
                             ?.any { it.route == tab.route } == true
@@ -117,6 +126,13 @@ fun DisplayMkApp() {
                                 }
                             },
                             label = { Text(stringResource(tab.labelRes)) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = Indigo,
+                                selectedTextColor = Indigo,
+                                indicatorColor = IndigoSurface,
+                                unselectedIconColor = InkMuted,
+                                unselectedTextColor = InkMuted,
+                            ),
                         )
                     }
                 }
