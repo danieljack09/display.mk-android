@@ -4,7 +4,7 @@
     <string name="app_name">Display.mk</string>
 
     <!-- Навигација -->
-    <string name="nav_browse">Телевизори</string>
+    <string name="nav_browse">Сите ТВ</string>
     <string name="nav_quiz">Одбери ТВ</string>
     <string name="nav_compare">Спореди</string>
     <string name="nav_favorites">Зачувани</string>
