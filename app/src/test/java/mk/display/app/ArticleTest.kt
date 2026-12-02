@@ -11,9 +11,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The fixtures are built from the website's own news.generated.json, shaped the
- * way /api/articles serves it. They were made before the endpoint was deployed,
- * so recapture them from the live API once it is and check they still pass.
+ * The fixtures are real responses, captured from the live /api/articles on
+ * 2026-12-01: both section lists, and one article from each section. Recapture
+ * them if the endpoint changes shape.
+ *
+ * The two articles are deliberately different. The novosti one contains an
+ * image block; the edu one has none, which is the case that would otherwise
+ * only show up on a phone.
  */
 class ArticleTest {
 
@@ -23,18 +27,37 @@ class ArticleTest {
             .use { it.readText() }
 
     @Test
-    fun `the list parses, newest first, with no article text`() {
-        val listing = Network.json.decodeFromString<ArticleListDto>(fixture("articles-novosti.json"))
+    fun `both section lists parse, newest first`() {
+        listOf("novosti" to "articles-novosti.json", "edu" to "articles-edu.json")
+            .forEach { (section, file) ->
+                val listing = Network.json.decodeFromString<ArticleListDto>(fixture(file))
 
-        assertEquals("novosti", listing.section)
-        assertEquals(listing.total, listing.items.size)
-        assertTrue(listing.items.isNotEmpty())
-        assertTrue(listing.categories.isNotEmpty())
-        assertTrue(listing.items.all { it.slug.isNotBlank() })
+                assertEquals(section, listing.section)
+                assertEquals(listing.total, listing.items.size)
+                assertTrue(listing.items.isNotEmpty())
+                assertTrue(listing.categories.isNotEmpty())
+                assertTrue(listing.items.all { it.slug.isNotBlank() })
+                assertTrue(listing.items.all { it.title.isNotBlank() })
 
-        // Newest first: each date is no later than the one before it.
-        val dates = listing.items.mapNotNull { it.date }
-        assertEquals(dates.sortedDescending(), dates)
+                // Newest first: each date is no later than the one before it.
+                val dates = listing.items.mapNotNull { it.date }
+                assertEquals(dates.sortedDescending(), dates)
+            }
+    }
+
+    /*
+     * The list route must not carry the article text. Fourteen articles with
+     * their bodies is megabytes over a phone connection for a screen that
+     * shows titles, so this is the assertion that catches it regressing.
+     */
+    @Test
+    fun `the list carries no article body`() {
+        listOf("articles-novosti.json", "articles-edu.json").forEach { file ->
+            val raw = fixture(file)
+            assertFalse(raw.contains("\"blocks\""))
+            assertFalse(raw.contains("\"body\""))
+            assertFalse(raw.contains("\"imageCandidates\""))
+        }
     }
 
     @Test
@@ -49,13 +72,31 @@ class ArticleTest {
         assertTrue(types.contains("heading"))
         assertTrue(types.contains("list"))
         assertTrue(types.contains("image"))
+    }
 
-        // Each type must actually carry its payload, or it renders as nothing.
-        article.blocks.forEach { block ->
-            when (block.type) {
-                "paragraph", "heading" -> assertTrue(block.content.isNotEmpty())
-                "list" -> assertTrue(block.items.isNotEmpty())
-                "image" -> assertTrue(!block.src.isNullOrBlank())
+    /** An article with no image block still has to render its text. */
+    @Test
+    fun `an article without images parses`() {
+        val article = Network.json.decodeFromString<Article>(fixture("article-detail-edu.json"))
+
+        assertTrue(article.blocks.none { it.type == "image" })
+        assertTrue(article.blocks.count { it.type == "paragraph" } > 1)
+    }
+
+    /*
+     * A block whose payload is empty renders as nothing, so a headline would
+     * sit above a blank space. Checked across both articles.
+     */
+    @Test
+    fun `every block carries the payload its type needs`() {
+        listOf("article-detail.json", "article-detail-edu.json").forEach { file ->
+            val article = Network.json.decodeFromString<Article>(fixture(file))
+            article.blocks.forEach { block ->
+                when (block.type) {
+                    "paragraph", "heading" -> assertTrue(block.content.isNotEmpty())
+                    "list" -> assertTrue(block.items.isNotEmpty())
+                    "image" -> assertTrue(!block.src.isNullOrBlank())
+                }
             }
         }
     }
@@ -82,7 +123,9 @@ class ArticleTest {
     fun `article images resolve to absolute urls`() {
         val article = Network.json.decodeFromString<Article>(fixture("article-detail.json"))
 
-        article.blocks.filter { it.type == "image" }.forEach { block ->
+        val images = article.blocks.filter { it.type == "image" }
+        assertTrue(images.isNotEmpty())
+        images.forEach { block ->
             assertTrue(Network.absoluteUrl(block.src)!!.startsWith("https://display.mk/"))
         }
     }
@@ -103,13 +146,16 @@ class ArticleTest {
     }
 
     /*
-     * The server hides an article until its publish date, so the fixture must
-     * not contain one dated after it was generated. If this fails, the endpoint
-     * is leaking scheduled articles.
+     * The server hides an article until its publish date. When these fixtures
+     * were captured, edu held two articles dated ahead (2026-12-05 and
+     * 2026-12-15) and the live endpoint returned 13 of 15, so a future date
+     * appearing here means the endpoint started leaking them.
      */
     @Test
-    fun `no scheduled article appears in the list`() {
-        val listing = Network.json.decodeFromString<ArticleListDto>(fixture("articles-novosti.json"))
-        assertFalse(listing.items.any { (it.date ?: "") > "2026-12-01" })
+    fun `no scheduled article appears in either list`() {
+        listOf("articles-novosti.json", "articles-edu.json").forEach { file ->
+            val listing = Network.json.decodeFromString<ArticleListDto>(fixture(file))
+            assertFalse(listing.items.any { (it.date ?: "") > "2026-12-01" })
+        }
     }
 }

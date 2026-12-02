@@ -16,7 +16,7 @@
    "readTime": 4,
    "image": "/images/novosti/xbox-cloud-gaming-samsung-2020-televizori.webp",
    "imageCaption": "Апликацијата Xbox за стриминг на игри на Samsung Smart телевизор. Фото: Microsoft",
-   "hasImage": true,
+   "hasImage": false,
    "featured": false
   },
   {
@@ -30,7 +30,7 @@
    "readTime": 5,
    "image": "/images/novosti/philips-oled811-2026-titan-os.webp",
    "imageCaption": "Philips OLED со Ambilight во дневна соба. Фото: Philips",
-   "hasImage": true,
+   "hasImage": false,
    "featured": false
   },
   {
@@ -44,7 +44,7 @@
    "readTime": 5,
    "image": "/images/novosti/webos-26-lg-televizori-azuriranje.webp",
    "imageCaption": "LG AI телевизор со webOS 26 во дневна соба. Фото: LG",
-   "hasImage": true,
+   "hasImage": false,
    "featured": false
   },
   {
@@ -58,7 +58,7 @@
    "readTime": 4,
    "image": "/images/novosti/sony-bravia-6-oled-2026-makedonija.webp",
    "imageCaption": "Sony BRAVIA 6 OLED на стандардниот постамент. Фото: Sony",
-   "hasImage": true,
+   "hasImage": false,
    "featured": false
   },
   {
@@ -72,7 +72,7 @@
    "readTime": 5,
    "image": "/images/novosti/samsung-the-frame-2026-makedonija.webp",
    "imageCaption": "Samsung Art TV со дело од колекцијата Art Basel Paris 2026 во Samsung Art Store. Фото: Samsung",
-   "hasImage": true,
+   "hasImage": false,
    "featured": false
   },
   {
@@ -86,7 +86,7 @@
    "readTime": 5,
    "image": "/images/novosti/mini-led-televizori-2026-pregled.webp",
    "imageCaption": "TCL SQD-Mini LED модели за 2026 (C7L, C8L и X11L) на претставувањето во Дубаи. Фото: TCL",
-   "hasImage": true,
+   "hasImage": false,
    "featured": false
   },
   {
@@ -100,7 +100,7 @@
    "readTime": 5,
    "image": "/images/novosti/rgb-led-televizori-2026-makedonija.webp",
    "imageCaption": "Samsung Micro RGB телевизор во дневна соба. Фото: Samsung",
-   "hasImage": true,
+   "hasImage": false,
    "featured": false
   },
   {
@@ -114,7 +114,7 @@
    "readTime": 5,
    "image": "/images/novosti/lg-oled-2026-b6-c6-g6-w6.webp",
    "imageCaption": "LG OLED evo G6, модел за 2026 година. Фото: LG",
-   "hasImage": true,
+   "hasImage": false,
    "featured": false
   },
   {
@@ -128,7 +128,7 @@
    "readTime": 5,
    "image": "/images/novosti/samsung-oled-2026-s95h-s90h-s85h.webp",
    "imageCaption": "Samsung OLED S99H на ѕид во дневна соба. Фото: Samsung",
-   "hasImage": true,
+   "hasImage": false,
    "featured": false
   },
   {
@@ -142,7 +142,7 @@
    "readTime": 4,
    "image": "/images/novosti/rgb-led-televizori-protiv-oled.jpg",
    "imageCaption": "Hisense 116UXS, телевизор со RGB MiniLED осветлување. Фото: Hisense",
-   "hasImage": true,
+   "hasImage": false,
    "featured": false
   },
   {
@@ -156,7 +156,7 @@
    "readTime": 4,
    "image": "/images/novosti/oled-se-poevtini-oled-televizori.jpg",
    "imageCaption": "83-инчниот OLED Special Edition панел на штандот на LG Display на CES 2026. Фото: LG Display",
-   "hasImage": true,
+   "hasImage": false,
    "featured": false
   },
   {
@@ -170,7 +170,7 @@
    "readTime": 5,
    "image": "/images/novosti/samsung-2026-micro-rgb-matni-ekrani.jpg",
    "imageCaption": "Samsung Micro RGB телевизор на претставувањето на линијата за 2026. Фото: Samsung",
-   "hasImage": true,
+   "hasImage": false,
    "featured": false
   },
   {
@@ -184,7 +184,7 @@
    "readTime": 4,
    "image": "/images/novosti/lg-w6.jpg",
    "imageCaption": "",
-   "hasImage": true,
+   "hasImage": false,
    "featured": true
   },
   {
@@ -198,7 +198,7 @@
    "readTime": 3,
    "image": "/images/novosti/test-100-televizori-3-godini-oled-izgoruvanje.svg",
    "imageCaption": "Како настанува изгорувањето: трага остава само она што постојано стои на исто место.",
-   "hasImage": true,
+   "hasImage": false,
    "featured": false
   }
  ]
