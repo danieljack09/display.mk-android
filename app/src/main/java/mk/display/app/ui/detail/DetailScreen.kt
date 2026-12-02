@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -80,7 +80,13 @@ fun DetailScreen(
     val compareStore = LocalCompareStore.current
     val context = LocalContext.current
 
+    /*
+     * Надворешниот Scaffold во DisplayMkApp веќе го одмести системскиот раб и
+     * долната лента. Modifier.padding не ги троши тие рабови, па овој Scaffold
+     * инаку ги брои по втор пат — од тука празнината под последната картичка.
+     */
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 title = {
@@ -132,7 +138,7 @@ fun DetailScreen(
             )
 
             tv != null -> LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding).navigationBarsPadding(),
+                modifier = Modifier.fillMaxSize().padding(padding),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
             ) {
                 if (state.fromCache) item { OfflineNotice() }
@@ -273,7 +279,7 @@ private fun OfferRow(store: String, offer: StoreOffer, onOpen: () -> Unit) {
         shape = CardShape,
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 5.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp),
     ) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(14.dp),

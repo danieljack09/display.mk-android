@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -53,7 +53,9 @@ fun ArticleScreen(
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
 
+    // Рабовите веќе ги одмести надворешниот Scaffold; види DetailScreen.
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 title = {
@@ -97,9 +99,9 @@ fun ArticleScreen(
             )
 
             article != null -> LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding).navigationBarsPadding(),
+                modifier = Modifier.fillMaxSize().padding(padding),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    start = 20.dp, end = 20.dp, bottom = 40.dp
+                    start = 20.dp, end = 20.dp, bottom = 24.dp
                 ),
             ) {
                 if (state.fromCache) item { OfflineNotice() }
@@ -190,6 +192,7 @@ fun ArticleScreen(
 @Composable
 private fun UnknownSection(onBack: () -> Unit) {
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TopAppBar(
                 title = {},

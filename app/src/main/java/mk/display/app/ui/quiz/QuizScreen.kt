@@ -395,7 +395,7 @@ private fun QuizResults(
     LazyColumn(
         modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(
-            start = 24.dp, end = 24.dp, top = 16.dp, bottom = 32.dp
+            start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp
         ),
     ) {
         item {
@@ -473,7 +473,7 @@ private fun PickCard(pick: Pick, onOpenTv: (String, String) -> Unit) {
         shadowElevation = 2.dp,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
+            .padding(vertical = 6.dp)
             .clickable { onOpenTv(tv.brand, tv.model) },
     ) {
         Column(modifier = Modifier.padding(14.dp)) {

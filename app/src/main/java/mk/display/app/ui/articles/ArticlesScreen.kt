@@ -123,7 +123,7 @@ private fun ArticleRow(article: ArticleSummary, onClick: () -> Unit) {
         shape = CardShape,
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth().padding(vertical = 7.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
     ) {
       Column(
         Modifier
