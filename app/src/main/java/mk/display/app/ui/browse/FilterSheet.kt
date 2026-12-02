@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,10 +46,14 @@ fun FilterSheet(
     filters: FiltersDto,
     initial: TvQuery,
     resultCount: Int?,
+    onDraftChange: (TvQuery) -> Unit,
     onApply: (TvQuery) -> Unit,
     onClear: () -> Unit,
 ) {
     var draft by remember { mutableStateOf(initial) }
+
+    /* Every chip changes what the button can promise, so it asks again. */
+    LaunchedEffect(draft) { onDraftChange(draft) }
 
     Column(
         modifier = Modifier
@@ -136,8 +141,15 @@ fun FilterSheet(
             }
         }
 
+        /*
+         * A draft with nothing behind it says so and cannot be applied, rather
+         * than sending the user to an empty list.
+         */
+        val empty = resultCount == 0
+
         Button(
             onClick = { onApply(draft) },
+            enabled = !empty,
             shape = Pill,
             modifier = Modifier
                 .fillMaxWidth()
@@ -145,8 +157,12 @@ fun FilterSheet(
                 .height(52.dp),
         ) {
             Text(
-                if (resultCount != null) stringResource(R.string.filter_apply, resultCount)
-                else stringResource(R.string.filters)
+                when {
+                    empty -> stringResource(R.string.filter_apply_empty)
+                    resultCount != null -> stringResource(R.string.filter_apply, resultCount)
+                    /* The count for this draft has not come back yet. */
+                    else -> stringResource(R.string.filters)
+                }
             )
         }
     }

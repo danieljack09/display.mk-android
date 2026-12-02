@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.IOException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,7 +28,13 @@ data class BrowseState(
     val fromCache: Boolean = false,
     val error: BrowseError? = null,
     val savedIds: Set<String> = emptySet(),
+    /* What the filter sheet's button promises for a draft nobody applied yet. */
+    val draftTotal: Int? = null,
 )
+
+/* Long enough that a word is one request, short enough to feel immediate. */
+private const val SEARCH_DEBOUNCE_MS = 300L
+private const val PREVIEW_DEBOUNCE_MS = 250L
 
 enum class BrowseError { NETWORK, GENERIC }
 
@@ -37,6 +44,8 @@ class BrowseViewModel(private val repository: TvRepository) : ViewModel() {
     val state: StateFlow<BrowseState> = _state.asStateFlow()
 
     private var loadJob: Job? = null
+    private var searchJob: Job? = null
+    private var previewJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -105,11 +114,49 @@ class BrowseViewModel(private val repository: TvRepository) : ViewModel() {
         }
     }
 
+    /**
+     * Live search. The text reaches state at once so the field stays
+     * responsive, and the request waits for a pause in the typing: load()
+     * cancels the one before it, so a fast typist ends up with the last query
+     * rather than whichever response happens to land last.
+     */
     fun onSearchChange(value: String) {
         _state.update { it.copy(query = it.query.copy(search = value)) }
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            delay(SEARCH_DEBOUNCE_MS)
+            load()
+        }
     }
 
-    fun onSearchSubmit() = load()
+    /** The keyboard's search key skips the wait. */
+    fun onSearchSubmit() {
+        searchJob?.cancel()
+        load()
+    }
+
+    /**
+     * The count for a draft the filter sheet is still building. Without it the
+     * button showed the total of the list behind the sheet, so it could offer
+     * 27 results for a combination that has none. The fetch doubles as a
+     * prefetch: applying the draft then comes from cache.
+     */
+    fun previewFilters(query: TvQuery) {
+        previewJob?.cancel()
+        /* Drop the previous answer rather than show it against a new draft. */
+        _state.update { it.copy(draftTotal = null) }
+        previewJob = viewModelScope.launch {
+            delay(PREVIEW_DEBOUNCE_MS)
+            runCatching { repository.tvs(query, page = 1) }
+                .onSuccess { result -> _state.update { it.copy(draftTotal = result.value.total) } }
+        }
+    }
+
+    /** The sheet is gone: the next one starts from the applied list again. */
+    fun endPreview() {
+        previewJob?.cancel()
+        _state.update { it.copy(draftTotal = null) }
+    }
 
     fun setSort(sort: TvSort) {
         _state.update { it.copy(query = it.query.copy(sort = sort)) }
@@ -117,11 +164,13 @@ class BrowseViewModel(private val repository: TvRepository) : ViewModel() {
     }
 
     fun applyQuery(query: TvQuery) {
+        endPreview()
         _state.update { it.copy(query = query) }
         load()
     }
 
     fun clearFilters() {
+        endPreview()
         _state.update { it.copy(query = it.query.cleared()) }
         load()
     }

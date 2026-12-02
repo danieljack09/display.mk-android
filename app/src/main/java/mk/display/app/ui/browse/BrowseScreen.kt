@@ -262,13 +262,18 @@ fun BrowseScreen(onOpenTv: (brand: String, model: String) -> Unit) {
 
     if (showFilters && state.filters != null) {
         ModalBottomSheet(
-            onDismissRequest = { showFilters = false },
+            onDismissRequest = {
+                showFilters = false
+                viewModel.endPreview()
+            },
             sheetState = sheetState,
         ) {
             FilterSheet(
                 filters = state.filters!!,
                 initial = state.query,
-                resultCount = state.total,
+                /* The draft's own count, never the list's behind the sheet. */
+                resultCount = state.draftTotal,
+                onDraftChange = viewModel::previewFilters,
                 onApply = { query ->
                     showFilters = false
                     viewModel.applyQuery(query)
