@@ -108,13 +108,15 @@ fun DisplayMkApp() {
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
-                                if (tab.route == Routes.BROWSE) {
+                                if (tab.route == Routes.BROWSE && selected) {
                                     /*
-                                     * Телевизори е почетниот екран: отсекогаш
-                                     * враќа на чиста листа. Записот се вади од
-                                     * купот и се гради од почеток, зашто
-                                     * BrowseViewModel живее со него — инаку
-                                     * бараното и филтрите остануваат.
+                                     * Повторен допир на веќе избраното
+                                     * Телевизори враќа на чиста листа: записот
+                                     * се вади од купот и се гради од почеток,
+                                     * зашто BrowseViewModel живее со него —
+                                     * инаку бараното и филтрите остануваат.
+                                     * Доаѓање од друг таб ја враќа состојбата
+                                     * како и кај другите табови.
                                      */
                                     navController.navigate(Routes.BROWSE) {
                                         popUpTo(navController.graph.findStartDestination().id) {
