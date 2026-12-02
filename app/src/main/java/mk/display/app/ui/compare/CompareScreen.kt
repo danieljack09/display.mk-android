@@ -1,6 +1,7 @@
 package mk.display.app.ui.compare
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -43,9 +46,13 @@ import mk.display.app.ui.components.ErrorState
 import mk.display.app.ui.components.LoadingState
 import mk.display.app.ui.detail.specGroups
 import mk.display.app.ui.repositoryViewModel
+import mk.display.app.ui.theme.CanvasDim
 import mk.display.app.ui.theme.Hairline
 import mk.display.app.ui.theme.Indigo
+import mk.display.app.ui.theme.IndigoSurface
 import mk.display.app.ui.theme.InkMuted
+import mk.display.app.ui.theme.Pill
+import mk.display.app.ui.theme.PlateShape
 import mk.display.app.util.formatPrice
 
 private val COLUMN_WIDTH = 150.dp
@@ -74,7 +81,7 @@ fun CompareScreen(onOpenTv: (brand: String, model: String) -> Unit) {
                 style = MaterialTheme.typography.titleLarge,
             )
             if (state.tvs.isNotEmpty()) {
-                TextButton(onClick = { compareStore.clear() }) {
+                TextButton(onClick = { compareStore.clear() }, shape = Pill) {
                     Text(stringResource(R.string.compare_clear))
                 }
             }
@@ -102,6 +109,11 @@ fun CompareScreen(onOpenTv: (brand: String, model: String) -> Unit) {
                     selected = state.onlyDifferences,
                     onClick = viewModel::toggleOnlyDifferences,
                     label = { Text(stringResource(R.string.compare_differences)) },
+                    shape = Pill,
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = IndigoSurface,
+                        selectedLabelColor = Indigo,
+                    ),
                     modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = 8.dp),
                 )
 
@@ -129,14 +141,21 @@ fun CompareScreen(onOpenTv: (brand: String, model: String) -> Unit) {
                                             model = Network.absoluteUrl(tv.image),
                                             contentDescription = null,
                                             contentScale = ContentScale.Fit,
-                                            modifier = Modifier.fillMaxWidth().aspectRatio(1.3f),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .aspectRatio(1.3f)
+                                                .clip(PlateShape)
+                                                .background(CanvasDim),
                                         )
                                         Text(
                                             text = tv.brand.uppercase(),
                                             style = MaterialTheme.typography.labelLarge,
                                             color = InkMuted,
                                         )
-                                        TextButton(onClick = { onOpenTv(tv.brand, tv.model) }) {
+                                        TextButton(
+                                            onClick = { onOpenTv(tv.brand, tv.model) },
+                                            shape = Pill,
+                                        ) {
                                             Text(
                                                 text = tv.model,
                                                 style = MaterialTheme.typography.titleSmall,
