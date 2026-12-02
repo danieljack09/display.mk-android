@@ -132,7 +132,22 @@ fun DisplayMkApp() {
                         NavigationBarItem(
                             selected = selected,
                             onClick = {
-                                if (tab.route == Routes.BROWSE && selected) {
+                                /*
+                                 * A TV or article page sits on top of its tab,
+                                 * and has to come off the stack unsaved before
+                                 * anything else: popUpTo(saveState = true)
+                                 * stores it and restoreState = true puts it
+                                 * straight back, so the two cancelled out and
+                                 * a tab tap from an open TV did nothing.
+                                 */
+                                val atTabRoot =
+                                    tabs.any { it.route == currentDestination?.route }
+                                val popped = !atTabRoot &&
+                                    navController.popBackStack(Routes.BROWSE, inclusive = false)
+
+                                if (tab.route == Routes.BROWSE && popped) {
+                                    /* The pop already landed on the list. */
+                                } else if (tab.route == Routes.BROWSE && selected) {
                                     /*
                                      * Повторен допир на веќе избраното
                                      * Телевизори враќа на чиста листа: записот
