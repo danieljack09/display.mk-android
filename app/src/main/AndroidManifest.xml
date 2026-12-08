@@ -29,7 +29,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="display.mk" />
-                <data android:scheme="https" android:host="www.display.mk" />
             </intent-filter>
         </activity>
     </application>

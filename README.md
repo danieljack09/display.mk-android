@@ -52,7 +52,7 @@ spinner. Cached entries are dropped after a week.
 
 ### Deep links
 
-The manifest claims `display.mk` links, and the graph handles them: `/tv/{brand}/{model}`
+The manifest claims `display.mk` links (not `www.`: Cloudflare redirects it, and Android does not follow redirects when verifying), and the graph handles them: `/tv/{brand}/{model}`
 opens a TV, and a two-segment path opens an article. Those are the site's only
 two-segment paths, and a first segment that is not `novosti` or `edu` shows "not
 found" rather than guessing a section.

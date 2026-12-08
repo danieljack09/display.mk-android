@@ -10,3 +10,5 @@ captures/
 *.apk
 *.keystore
 google-services.json
+*.jks
+keystore.properties
