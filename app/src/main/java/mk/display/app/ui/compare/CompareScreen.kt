@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
@@ -55,7 +56,8 @@ import mk.display.app.ui.theme.Pill
 import mk.display.app.ui.theme.PlateShape
 import mk.display.app.util.formatPrice
 
-private val COLUMN_WIDTH = 150.dp
+private val MIN_COLUMN_WIDTH = 120.dp
+private val MAX_COLUMN_WIDTH = 180.dp
 private val LABEL_WIDTH = 132.dp
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -117,131 +119,143 @@ fun CompareScreen(onOpenTv: (brand: String, model: String) -> Unit) {
                     modifier = Modifier.padding(start = 20.dp, top = 4.dp, bottom = 8.dp),
                 )
 
-                LazyColumn(Modifier.fillMaxSize()) {
-                    item {
-                        Row {
-                            Column(Modifier.width(LABEL_WIDTH)) {}
-                            Row(Modifier.horizontalScroll(horizontal)) {
-                                state.tvs.forEach { tv ->
-                                    Column(
-                                        modifier = Modifier.width(COLUMN_WIDTH).padding(8.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                    ) {
-                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                            IconButton(onClick = { compareStore.remove(tv.id) }) {
-                                                Icon(
-                                                    Icons.Outlined.Close,
-                                                    contentDescription = stringResource(
-                                                        R.string.compare_remove
-                                                    ),
+                /*
+                 * The columns share the width the labels leave. Two TVs fit on
+                 * a phone that way; at a fixed 150dp they overran it by a
+                 * sliver, so the second TV looked cut off rather than
+                 * scrollable. Three still scroll, and the minimum keeps part
+                 * of the third in view to show that they do.
+                 */
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val columnWidth = ((maxWidth - LABEL_WIDTH) / state.tvs.size)
+                        .coerceIn(MIN_COLUMN_WIDTH, MAX_COLUMN_WIDTH)
+
+                    LazyColumn(Modifier.fillMaxSize()) {
+                        item {
+                            Row {
+                                Column(Modifier.width(LABEL_WIDTH)) {}
+                                Row(Modifier.horizontalScroll(horizontal)) {
+                                    state.tvs.forEach { tv ->
+                                        Column(
+                                            modifier = Modifier.width(columnWidth).padding(8.dp),
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                        ) {
+                                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                                IconButton(onClick = { compareStore.remove(tv.id) }) {
+                                                    Icon(
+                                                        Icons.Outlined.Close,
+                                                        contentDescription = stringResource(
+                                                            R.string.compare_remove
+                                                        ),
+                                                    )
+                                                }
+                                            }
+                                            AsyncImage(
+                                                model = Network.absoluteUrl(tv.image),
+                                                contentDescription = null,
+                                                contentScale = ContentScale.Fit,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .aspectRatio(1.3f)
+                                                    .clip(PlateShape)
+                                                    .background(CanvasDim),
+                                            )
+                                            Text(
+                                                text = tv.brand.uppercase(),
+                                                style = MaterialTheme.typography.labelLarge,
+                                                color = InkMuted,
+                                            )
+                                            TextButton(
+                                                onClick = { onOpenTv(tv.brand, tv.model) },
+                                                shape = Pill,
+                                            ) {
+                                                Text(
+                                                    text = tv.model,
+                                                    style = MaterialTheme.typography.titleSmall,
+                                                )
+                                            }
+                                            val best = tv.stores.values
+                                                .mapNotNull { it.price }
+                                                .minOrNull()
+                                            Text(
+                                                text = stringResource(
+                                                    R.string.price_denar,
+                                                    formatPrice(best)
+                                                ),
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = Indigo,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                            HorizontalDivider(color = Hairline)
+                        }
+
+                        /*
+                         * The spec labels come from the first TV's groups. Every TV
+                         * is shaped the same way, so a spec one of them is missing
+                         * shows as "Нема податок" rather than shifting the rows.
+                         */
+                        val groups = state.tvs.first().specGroups()
+
+                        groups.forEach { group ->
+                            item {
+                                Text(
+                                    text = stringResource(group.titleRes),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.padding(
+                                        start = 20.dp, top = 20.dp, bottom = 6.dp
+                                    ),
+                                )
+                            }
+
+                            val rows = group.rows.map { it.labelRes }
+
+                            items(rows.size) { index ->
+                                val labelRes = rows[index]
+                                val unknown = stringResource(R.string.value_unknown)
+                                val values = state.tvs.map { tv ->
+                                    tv.specGroups()
+                                        .flatMap { group -> group.rows }
+                                        .firstOrNull { row -> row.labelRes == labelRes }
+                                        ?.let { row ->
+                                            row.value
+                                                ?: row.valueRes?.let { context.getString(it) }
+                                        }
+                                        ?: unknown
+                                }
+
+                                val identical = values.distinct().size == 1
+                                if (!state.onlyDifferences || !identical) {
+                                    Row(Modifier.fillMaxWidth()) {
+                                        Text(
+                                            text = stringResource(labelRes),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = InkMuted,
+                                            modifier = Modifier
+                                                .width(LABEL_WIDTH)
+                                                .padding(start = 20.dp, top = 10.dp, bottom = 10.dp),
+                                        )
+                                        Row(Modifier.horizontalScroll(horizontal)) {
+                                            values.forEach { value ->
+                                                Text(
+                                                    text = value,
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    fontWeight = if (identical) FontWeight.Normal
+                                                    else FontWeight.SemiBold,
+                                                    modifier = Modifier
+                                                        .width(columnWidth)
+                                                        .padding(8.dp),
                                                 )
                                             }
                                         }
-                                        AsyncImage(
-                                            model = Network.absoluteUrl(tv.image),
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Fit,
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .aspectRatio(1.3f)
-                                                .clip(PlateShape)
-                                                .background(CanvasDim),
-                                        )
-                                        Text(
-                                            text = tv.brand.uppercase(),
-                                            style = MaterialTheme.typography.labelLarge,
-                                            color = InkMuted,
-                                        )
-                                        TextButton(
-                                            onClick = { onOpenTv(tv.brand, tv.model) },
-                                            shape = Pill,
-                                        ) {
-                                            Text(
-                                                text = tv.model,
-                                                style = MaterialTheme.typography.titleSmall,
-                                            )
-                                        }
-                                        val best = tv.stores.values
-                                            .mapNotNull { it.price }
-                                            .minOrNull()
-                                        Text(
-                                            text = stringResource(
-                                                R.string.price_denar,
-                                                formatPrice(best)
-                                            ),
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = Indigo,
-                                        )
                                     }
-                                }
-                            }
-                        }
-                        HorizontalDivider(color = Hairline)
-                    }
-
-                    /*
-                     * The spec labels come from the first TV's groups. Every TV
-                     * is shaped the same way, so a spec one of them is missing
-                     * shows as "Нема податок" rather than shifting the rows.
-                     */
-                    val groups = state.tvs.first().specGroups()
-
-                    groups.forEach { group ->
-                        item {
-                            Text(
-                                text = stringResource(group.titleRes),
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(
-                                    start = 20.dp, top = 20.dp, bottom = 6.dp
-                                ),
-                            )
-                        }
-
-                        val rows = group.rows.map { it.labelRes }
-
-                        items(rows.size) { index ->
-                            val labelRes = rows[index]
-                            val unknown = stringResource(R.string.value_unknown)
-                            val values = state.tvs.map { tv ->
-                                tv.specGroups()
-                                    .flatMap { group -> group.rows }
-                                    .firstOrNull { row -> row.labelRes == labelRes }
-                                    ?.let { row ->
-                                        row.value
-                                            ?: row.valueRes?.let { context.getString(it) }
-                                    }
-                                    ?: unknown
-                            }
-
-                            val identical = values.distinct().size == 1
-                            if (!state.onlyDifferences || !identical) {
-                                Row(Modifier.fillMaxWidth()) {
-                                    Text(
-                                        text = stringResource(labelRes),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = InkMuted,
-                                        modifier = Modifier
-                                            .width(LABEL_WIDTH)
-                                            .padding(start = 20.dp, top = 10.dp, bottom = 10.dp),
+                                    HorizontalDivider(
+                                        color = Hairline,
+                                        modifier = Modifier.padding(horizontal = 20.dp),
                                     )
-                                    Row(Modifier.horizontalScroll(horizontal)) {
-                                        values.forEach { value ->
-                                            Text(
-                                                text = value,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                fontWeight = if (identical) FontWeight.Normal
-                                                else FontWeight.SemiBold,
-                                                modifier = Modifier
-                                                    .width(COLUMN_WIDTH)
-                                                    .padding(8.dp),
-                                            )
-                                        }
-                                    }
                                 }
-                                HorizontalDivider(
-                                    color = Hairline,
-                                    modifier = Modifier.padding(horizontal = 20.dp),
-                                )
                             }
                         }
                     }
